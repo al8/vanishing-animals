@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="600dp" android:height="600dp"
+    android:viewportWidth="600" android:viewportHeight="600">
+    <path android:pathData="M240 222a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z" android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M245.6 222a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0z" android:fillColor="#000000" />
+    <path android:pathData="M320 222a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z" android:fillColor="#FFFFFF" android:strokeColor="#000000" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M325.6 222a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0z" android:fillColor="#000000" />
+    <path android:pathData="M259 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M271 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M283 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M309 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M321 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M333 436h8l-4 11z" android:fillColor="#000000" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanishing Animals: mockup</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#f4f1ea;overflow:hidden;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+#app{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:0 0;outline:2px solid #8a8a8a;user-select:none;-webkit-user-select:none}
+#app>*{position:absolute}
+h1{white-space:pre-line;left:936px;top:32px;width:330px;margin:0;font-size:22px;line-height:1.3;font-weight:600}
+#bars{left:930px;top:124px;display:flex;gap:6px}
+.color{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bar{position:relative;width:104px;height:400px;touch-action:none;cursor:ns-resize}
+.bar .track{position:absolute;left:26px;width:52px;top:10px;height:380px;box-shadow:0 0 0 1px #555}
+.bar .line{position:absolute;left:18px;width:68px;height:6px;margin-top:-3px;background:#fff;box-shadow:0 0 0 2px #111}
+.bar .mark{position:absolute;left:41px;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#ffd60a;border:3px solid #111;visibility:hidden}
+.comparing .mark{visibility:visible}
+#scores{left:700px;top:20px;width:200px;visibility:hidden}
+.scored #scores{visibility:visible}
+#scores button{display:block;padding:0;background:none;text-align:left;font-variant-numeric:tabular-nums}
+#scores small{font-size:16px;font-weight:400;color:#bdb8ae}
+#locked{font-size:54px;line-height:1}
+#live{font-size:24px}
+#scores .label{display:block}
+#calc{left:560px;top:128px;width:350px;padding:20px 22px;border-radius:16px;background:#f4f1ea;color:#111;font-size:18px;box-shadow:0 0 0 4px #000;visibility:hidden}
+#calc.open{visibility:visible}
+#calc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#calc th,#calc td{padding:5px 0;text-align:right}
+#calc th:first-child{text-align:left}
+#calc thead th{font-size:15px;font-weight:400;color:#555}
+#calc p{margin:12px 0 0}
+#calc .sum{font-size:21px;font-weight:700}
+.won h1{color:#ffd60a}
+#stage{pointer-events:none;left:70px;top:30px;width:740px;height:740px}
+button{font-family:inherit;font-weight:600;font-size:21px;color:#fff;border:0;border-radius:14px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active,button.down{filter:brightness(1.35)}
+button:focus-visible,.bar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#new,#compare{left:24px;width:170px;height:76px}
+#new{top:24px;background:#2b2b2e}
+#compare{bottom:24px;background:#ffd60a;color:#111}
+.step{width:96px;height:92px;font-size:48px;line-height:1}
+.r{background:#c4161c}.g{background:#0b7a2b}.b{background:#1746d1}
+dialog{border:0;border-radius:20px;padding:36px;background:#f4f1ea;color:#111;width:480px}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 28px;font-size:28px}
+dialog div{display:flex;gap:16px}
+dialog button{flex:1;height:80px;background:#111}
+dialog #yes{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1 id="prompt"></h1>
+  <div id="bars"></div>
+  <div id="scores">
+    <button id="lockedBtn"><small class="label">Your score (hold for math)</small><span id="locked" aria-live="polite"></span></button>
+    <button id="liveBtn"><small>Now</small> <span id="live"></span></button>
+  </div>
+  <svg id="stage" viewBox="0 0 600 600" role="img"></svg>
+  <button id="new">New animal</button>
+  <button id="compare">Hold to compare</button>
+  <div id="calc" role="status"></div>
+</div>
+<dialog id="warn" aria-labelledby="warnTitle">
+  <h2 id="warnTitle">Start over with a new animal?</h2>
+  <div><button id="no" autofocus>Keep playing</button><button id="yes">New animal</button></div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = [['red','r','#f00'],['green','g','#0f0'],['blue','b','#00f']];
+
+// Body = var(--a), details = var(--bg). Eyes and nails are always black and white.
+const eye = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#000" stroke-width="2.5"/><circle cx="${x-r*.3}" cy="${y}" r="${r*.42}" fill="#000"/>`;
+const nails = (x,y,w=14) => [-1,0,1].map(i => `<path d="M${x+i*w-w*.4} ${y}a${w*.4} ${w*.6} 0 0 1 ${w*.8} 0z" fill="#fff" stroke="#000" stroke-width="2"/>`).join('');
+const claws = (x,y,w=12) => [-1,0,1].map(i => `<path d="M${x+i*w-4} ${y}h8l-4 11z" fill="#000" stroke="#fff" stroke-width="1.5"/>`).join('');
+const ANIMALS = {
+  elephant: `
+    <path d="M462 285C485 270 490 245 512 238M503 241l14 -13M505 240l17 6" fill="none" stroke="var(--a)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M120 430C108 325 142 255 212 228C232 150 350 140 376 218C450 228 482 305 480 430Z" fill="var(--a)"/>
+    <path d="M166 432V368a23 30 0 0 1 46 0V432ZM268 432V404a9 14 0 0 1 18 0V432ZM340 432V404a9 14 0 0 1 18 0V432ZM410 432V404a9 14 0 0 1 18 0V432Z" fill="var(--bg)"/>
+    <path d="M382 235C402 300 372 345 288 326" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>
+    ${eye(212,284,24)}${nails(240,430)}${nails(313,430)}${nails(384,430)}${nails(454,430)}`,
+  whale: `
+    <path d="M205 205C205 165 180 150 158 160M205 205C205 165 230 150 252 160" fill="none" stroke="var(--a)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M88 330C82 225 210 180 318 232C380 262 425 270 446 215C410 205 392 180 394 148C428 146 452 160 466 184C482 160 508 148 540 154C538 190 514 212 482 218C484 350 390 425 262 425C160 425 93 400 88 330Z" fill="var(--a)"/>
+    <path d="M92 345C140 372 190 366 222 344M150 385C200 402 250 394 280 372M225 410C265 415 300 405 325 388" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M300 318C318 352 350 366 382 358C378 328 350 308 300 318Z" fill="var(--a)" stroke="var(--bg)" stroke-width="6" stroke-linejoin="round"/>
+    ${eye(178,302,22)}`,
+  cat: `
+    <path d="M372 415C470 425 490 340 445 300C425 282 432 255 455 256" fill="none" stroke="var(--a)" stroke-width="26" stroke-linecap="round"/>
+    <path d="M205 130L252 168C282 158 318 158 348 168L395 130C404 180 408 205 402 232C396 268 372 288 350 298C392 330 404 385 398 440H202C196 385 208 330 250 298C228 288 204 268 198 232C192 205 196 180 205 130Z" fill="var(--a)"/>
+    <path d="M300 442V385M250 442C246 425 246 412 250 398M350 442C354 425 354 412 350 398M300 256V266M300 266C294 278 280 278 274 270M300 266C306 278 320 278 326 270M236 252L178 244M236 264L180 272M364 252L422 244M364 264L420 272" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M291 246H309L300 257Z" fill="var(--bg)"/>
+    ${eye(260,222,20)}${eye(340,222,20)}${claws(275,436)}${claws(325,436)}`,
+  bird: `
+    <path d="M275 385V436M335 385V436" stroke="var(--a)" stroke-width="12"/>
+    <path d="M252 438a23 12 0 0 1 46 0zM312 438a23 12 0 0 1 46 0z" fill="var(--a)"/>
+    <path d="M124 258L188 226C205 160 300 140 345 200C375 240 430 262 508 236C500 335 420 402 310 402C225 402 172 350 178 280Z" fill="var(--a)"/>
+    <path d="M128 259L180 258M262 290C290 372 392 360 418 290C370 300 315 300 262 290Z" fill="none" stroke="var(--bg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${eye(232,232,22)}${claws(275,437,14)}${claws(335,437,14)}`
+};
+
+let mix = [255,255,255], target, animal, touched, lockedMix, comparing = false, calcFor = null;
+const holds = new Map();   // pointerId -> stop function for a held color button
+
+// Square root makes the last few levels matter most: 10 off costs 20 points, 1 off costs 6.
+const off = (m,i) => Math.abs(m[i] - target[i]);
+const points = (m,i) => Math.round(100 - 100 * Math.sqrt(off(m,i) / 255));
+const score = m => Math.floor((points(m,0) + points(m,1) + points(m,2)) / 3);
+const css = c => `rgb(${c.join(',')})`;
+
+function newRound() {
+  stopAll();
+  const others = Object.keys(ANIMALS).filter(a => a !== animal);
+  animal = others[Math.floor(Math.random() * others.length)];
+  do target = mix.map(() => Math.floor(Math.random() * 256));
+  while (target.reduce((d,v,i) => d + Math.abs(v - mix[i]), 0) < 128);
+  touched = false; lockedMix = null;
+  $('stage').innerHTML = `<circle cx="300" cy="300" r="298" fill="var(--bg)"/><g transform="translate(90 90) scale(.7)">${ANIMALS[animal]}</g>`;
+  $('stage').setAttribute('aria-label', `${animal} in a circle of colored light`);
+  render();
+}
+function render() {
+  $('stage').style.setProperty('--a', css(target));
+  $('stage').style.setProperty('--bg', css(mix));
+  $('app').classList.toggle('comparing', comparing);
+  $('app').classList.toggle('scored', !!lockedMix);
+  $('compare').classList.toggle('down', comparing);
+  bars.forEach((b,i) => {
+    b.querySelector('.line').style.top = yFor(mix[i]);
+    b.querySelector('.mark').style.top = yFor(target[i]);
+    b.setAttribute('aria-valuenow', mix[i]);
+  });
+  const won = !!lockedMix && score(lockedMix) === 100;
+  $('app').classList.toggle('won', won);
+  $('prompt').textContent = won ? `You made the\n${animal} disappear!` : `Change the background\nto match the ${animal}`;
+  $('calc').classList.toggle('open', !!calcFor);
+  if (!lockedMix) return;
+  $('locked').textContent = score(lockedMix) + '%';
+  $('live').textContent = score(mix) + '%';
+  if (calcFor) $('calc').innerHTML = calcHtml(calcFor === 'locked' ? lockedMix : mix);
+}
+const calcHtml = m => `<table><thead><tr><th></th><th>You</th><th>Goal</th><th>Off by</th><th>Points</th></tr></thead>${
+  COLORS.map(([name],i) => `<tr><th>${name[0].toUpperCase() + name.slice(1)}</th><td>${m[i]}</td><td>${target[i]}</td><td>${off(m,i)}</td><td><b>${points(m,i)}</b></td></tr>`).join('')
+}</table><p>Points = 100 − 100 × √(off by ÷ 255)</p><p class="sum">(${[0,1,2].map(i => points(m,i)).join(' + ')}) ÷ 3 = ${score(m)}%</p>`;
+const yFor = v => 10 + 380 * (1 - v / 255) + 'px';
+function setLevel(i, v) {
+  touched = true;
+  mix[i] = Math.max(0, Math.min(255, Math.round(v)));
+  render();
+}
+function compare(on) {
+  comparing = on;
+  if (on && !lockedMix) lockedMix = [...mix];
+  render();
+}
+function stopAll() {
+  holds.forEach(stop => stop());
+  if (comparing) compare(false);
+  if (calcFor) showCalc(null);
+}
+
+const bars = COLORS.map(([name,,full], i) => {
+  const b = document.createElement('div');
+  b.className = 'bar'; b.tabIndex = 0;
+  for (const [k,v] of Object.entries({role:'slider','aria-label':name,'aria-orientation':'vertical','aria-valuemin':0,'aria-valuemax':255})) b.setAttribute(k, v);
+  b.innerHTML = `<div class="track" style="background:linear-gradient(${full},#000)"></div><div class="line"></div><div class="mark"></div>`;
+  const drag = e => {
+    const r = b.querySelector('.track').getBoundingClientRect();
+    setLevel(i, 255 * (1 - (e.clientY - r.top) / r.height));
+  };
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); drag(e); };
+  b.onpointermove = e => { if (b.hasPointerCapture(e.pointerId)) drag(e); };
+  b.onkeydown = e => {
+    const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1, PageUp:16, PageDown:-16}[e.key];
+    if (d) { e.preventDefault(); setLevel(i, mix[i] + d); }
+  };
+  const col = document.createElement('div');
+  col.className = 'color'; col.append(b); $('bars').append(col);
+  return b;
+});
+
+for (const [word, sign, dir] of [['More','+',1],['Less','−',-1]]) COLORS.forEach(([name,cls], i) => {
+  const b = document.createElement('button');
+  b.className = `step ${cls}`; b.textContent = sign; b.setAttribute('aria-label', `${word} ${name}`);
+  b.onpointerdown = e => {
+    if (e.button) return;
+    b.setPointerCapture(e.pointerId);
+    setLevel(i, mix[i] + dir);
+    const start = performance.now(); let done = 0, frame;
+    const tick = now => {
+      const t = Math.max(0, (now - start) / 1000 - .35);
+      const due = Math.floor(15 * t + 34 * t * t);   // speeds up: full range in about 3 s
+      if (due > done) { setLevel(i, mix[i] + dir * (due - done)); done = due; }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    holds.set(e.pointerId, () => { cancelAnimationFrame(frame); holds.delete(e.pointerId); });
+  };
+  b.onlostpointercapture = e => holds.get(e.pointerId)?.();
+  b.onclick = e => { if (e.detail === 0) setLevel(i, mix[i] + dir); };   // keyboard
+  bars[i].parentNode.append(b);
+});
+
+const showCalc = which => { calcFor = which; render(); };
+function holdable(el, set) {
+  const isKey = e => e.key === ' ' || e.key === 'Enter';
+  el.onpointerdown = e => { if (!e.button) { el.setPointerCapture(e.pointerId); set(true); } };
+  el.onlostpointercapture = el.onblur = () => set(false);
+  el.onkeydown = e => { if (isKey(e) && !e.repeat) set(true); };
+  el.onkeyup = e => { if (isKey(e)) set(false); };
+}
+const cmp = $('compare');
+holdable(cmp, compare);
+holdable($('lockedBtn'), on => showCalc(on ? 'locked' : null));
+holdable($('liveBtn'), on => showCalc(on ? 'live' : null));
+const isC = e => e.key.toLowerCase() === 'c';   // lets a mouse user hold Compare while mixing
+addEventListener('keydown', e => { if (isC(e) && !e.repeat && !e.metaKey && !e.ctrlKey && !$('warn').open) compare(true); });
+addEventListener('keyup', e => { if (isC(e) && comparing) compare(false); });
+addEventListener('blur', stopAll);
+addEventListener('contextmenu', e => e.preventDefault());
+
+$('new').onclick = () => { if (!touched || lockedMix) return newRound(); stopAll(); $('warn').showModal(); };
+$('no').onclick = () => $('warn').close();
+$('yes').onclick = () => { $('warn').close(); newRound(); };
+$('warn').onclick = e => {
+  const r = $('warn').getBoundingClientRect();
+  if (e.target === $('warn') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $('warn').close();
+};
+
+const fit = () => { const s = Math.min((innerWidth - 24) / 1280, (innerHeight - 24) / 800); $('app').style.transform = `scale(${s}) translate(-50%,-50%)`; };
+addEventListener('resize', fit); fit();
+newRound();
+</script>
+</body>
+</html>

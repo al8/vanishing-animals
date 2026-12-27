@@ -1,0 +1,9 @@
+<resources>
+    <color name="cream">#F4F1EA</color>
+    <color name="yellow">#FFD60A</color>
+    <color name="muted">#BDB8AE</color>
+    <color name="red">#C4161C</color>
+    <color name="green">#0B7A2B</color>
+    <color name="blue">#1746D1</color>
+    <color name="icon_background">#4682B4</color>
+</resources>

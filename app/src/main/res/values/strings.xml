@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Vanishing Animals</string>
+    <string name="prompt">Change the background\nto match the %1$s</string>
+    <string name="won">You made the\n%1$s disappear!</string>
+    <string name="new_animal">New animal</string>
+    <string name="compare">Hold to\ncompare</string>
+    <string name="your_score">Your score (hold for math)</string>
+    <string name="now">Now</string>
+    <string name="percent">%1$d%%</string>
+    <string name="warning">Start over with a new animal?</string>
+    <string name="keep_playing">Keep playing</string>
+    <string name="red">Red</string>
+    <string name="green">Green</string>
+    <string name="blue">Blue</string>
+    <string name="more_red">More red</string>
+    <string name="more_green">More green</string>
+    <string name="more_blue">More blue</string>
+    <string name="less_red">Less red</string>
+    <string name="less_green">Less green</string>
+    <string name="less_blue">Less blue</string>
+    <string name="plus">+</string>
+    <string name="minus">−</string>
+    <string name="blank" />
+    <string name="you">You</string>
+    <string name="goal">Goal</string>
+    <string name="off_by">Off by</string>
+    <string name="points">Points</string>
+    <string name="calc_formula">Points = 100 − 100 × √(off by ÷ 255)</string>
+    <string name="calc_sum">(%1$d + %2$d + %3$d) ÷ 3 = %4$d%%</string>
+</resources>
