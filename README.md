@@ -37,28 +37,15 @@ scores 80%, and only an exact match scores 100%.
 
 ## Install on a Portal
 
-There is no ready-made download yet, so you build the app on a computer and copy it over USB.
-
-### You need
+You need:
 
 - A touchscreen Portal running Android 9 or later. Tested only on a first-generation 10-inch Portal
   (model `Portal`, 1280×800). The layout is made for that screen size, and Portal TV is not
   supported because the game needs touch.
 - A USB-C cable that carries data.
-- A computer with Java 17, `adb`, and the Android SDK with platform 36 and build-tools 36.0.0.
-
-On a Mac with [Homebrew](https://brew.sh), this installs everything:
-
-```sh
-brew install openjdk@17
-brew install --cask android-commandlinetools android-platform-tools
-
-export JAVA_HOME="$(brew --prefix)/opt/openjdk@17"
-export ANDROID_HOME="$(brew --prefix)/share/android-commandlinetools"
-"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-```
-
-On other systems, set `JAVA_HOME` and `ANDROID_HOME` to your own Java 17 and Android SDK folders.
+- A computer with `adb`, from Google's
+  [platform-tools](https://developer.android.com/tools/releases/platform-tools). On a Mac with
+  [Homebrew](https://brew.sh): `brew install --cask android-platform-tools`
 
 ### 1. Turn on ADB on the Portal
 
@@ -74,15 +61,18 @@ On other systems, set `JAVA_HOME` and `ANDROID_HOME` to your own Java 17 and And
 See [Meta's Portal setup guide](https://developers.meta.com/horizon/documentation/android-apps/portal-setup)
 if you don't see these options.
 
-### 2. Build and install
+### 2. Download and install
 
-From this folder, in the same terminal where you set `JAVA_HOME` and `ANDROID_HOME`:
+1. Download
+   [`vanishing-animals.apk`](https://github.com/al8/vanishing-animals/releases/latest/download/vanishing-animals.apk)
+   from the latest release.
+2. In a terminal, go to the folder it downloaded to and run:
 
-```sh
-./gradlew installDebug
-```
+   ```sh
+   adb install -r vanishing-animals.apk
+   ```
 
-Gradle downloads what it needs the first time. Run the same command again to install an update.
+Repeat both steps to install an update.
 
 ### 3. Open the game
 
@@ -106,9 +96,32 @@ adb uninstall com.vanishinganimals
 
 - **`unauthorized` in `adb devices`:** unlock the Portal and tap **Allow**, or reconnect the cable.
 - **No device listed:** try another cable, since some only charge, and check that ADB is still on.
-- **`SDK location not found`:** set `ANDROID_HOME` as shown above.
-- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`:** the installed copy was built on another computer.
+- **`SDK location not found`:** when building from source, set `ANDROID_HOME` as shown below.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`:** the installed copy was built on a different
+  computer from the new one, for example when switching between the download and your own build.
   Uninstall it, then install again.
+
+## Build from source
+
+You need Java 17 and the Android SDK with platform 36 and build-tools 36.0.0. On a Mac with
+Homebrew:
+
+```sh
+brew install openjdk@17
+brew install --cask android-commandlinetools
+
+export JAVA_HOME="$(brew --prefix)/opt/openjdk@17"
+export ANDROID_HOME="$(brew --prefix)/share/android-commandlinetools"
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+```
+
+On other systems, set `JAVA_HOME` and `ANDROID_HOME` to your own Java 17 and Android SDK folders.
+
+Then, in the same terminal, build the app and install it on the connected Portal:
+
+```sh
+./gradlew installDebug
+```
 
 ## Development
 

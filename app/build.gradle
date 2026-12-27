@@ -10,6 +10,13 @@ android {
         versionCode = 1
         versionName = '1.0'
     }
+    buildTypes {
+        release {
+            // shortcut: signed with the builder's debug key, switch to a dedicated key before any app store
+            signingConfig = signingConfigs.debug
+        }
+    }
+    lint { disable 'ExpiredTargetSdkVersion' } // a Google Play rule, and this is not on Google Play
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
