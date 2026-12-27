@@ -7,7 +7,9 @@ eyes and toenails.
 It is a one-player Android app inspired by a museum exhibit about mixing light. It needs no
 account, internet connection or permissions.
 
-![A green elephant on a white background, with red, green and blue bars at the right](docs/start.png)
+**[Play it in your browser](https://al8.github.io/vanishing-animals/mockup.html)**, no Portal needed.
+
+[![A green elephant on a white background, with red, green and blue bars at the right](docs/start.png)](https://al8.github.io/vanishing-animals/mockup.html)
 
 ## How to play
 
@@ -122,4 +124,4 @@ Run the tests with `./gradlew testDebugUnitTest`.
 
 ---
 
-An independent project, not affiliated with or endorsed by Meta.
+An independent project, not affiliated with or endorsed by Meta. Released under the [MIT License](LICENSE).
