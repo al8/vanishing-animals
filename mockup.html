@@ -6,10 +6,20 @@
 <title>Vanishing Animals: mockup</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;color:#f4f1ea;overflow:hidden;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
-#app{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:0 0;outline:2px solid #8a8a8a;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#000;color:#f4f1ea;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+header,#notes{max-width:900px;margin:0 auto;padding:16px 24px}
+header{text-align:center}
+header h2{margin:0;font-size:24px}
+header p{margin:4px 0 0;color:#bdb8ae}
+#frame{position:relative;margin:0 auto}
+#notes{padding-bottom:48px;font-size:17px;line-height:1.55}
+#notes h2{margin:28px 0 8px;font-size:21px}
+#notes ol,#notes ul{margin:0;padding-left:24px}
+#notes li{margin:6px 0}
+kbd{padding:1px 7px;border:1px solid #8a8a8a;border-radius:5px;font:inherit;font-weight:600}
+#app{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;outline:2px solid #8a8a8a;user-select:none;-webkit-user-select:none}
 #app>*{position:absolute}
-h1{white-space:pre-line;left:936px;top:32px;width:330px;margin:0;font-size:22px;line-height:1.3;font-weight:600}
+#prompt{white-space:pre-line;left:936px;top:32px;width:330px;margin:0;font-size:22px;line-height:1.3;font-weight:600}
 #bars{left:930px;top:124px;display:flex;gap:6px}
 .color{display:flex;flex-direction:column;align-items:center;gap:12px}
 .bar{position:relative;width:104px;height:400px;touch-action:none;cursor:ns-resize}
@@ -32,7 +42,7 @@ h1{white-space:pre-line;left:936px;top:32px;width:330px;margin:0;font-size:22px;
 #calc thead th{font-size:15px;font-weight:400;color:#555}
 #calc p{margin:12px 0 0}
 #calc .sum{font-size:21px;font-weight:700}
-.won h1{color:#ffd60a}
+.won #prompt{color:#ffd60a}
 #stage{pointer-events:none;left:70px;top:30px;width:740px;height:740px}
 button{font-family:inherit;font-weight:600;font-size:21px;color:#fff;border:0;border-radius:14px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active,button.down{filter:brightness(1.35)}
@@ -51,7 +61,11 @@ dialog #yes{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111}
 </style>
 </head>
 <body>
-<div id="app">
+<header>
+  <h2>Vanishing Animals: mockup</h2>
+  <p>A playable design mockup of the Portal app. The gray outline is the edge of the Portal’s screen.</p>
+</header>
+<main id="frame"><div id="app">
   <h1 id="prompt"></h1>
   <div id="bars"></div>
   <div id="scores">
@@ -62,7 +76,25 @@ dialog #yes{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111}
   <button id="new">New animal</button>
   <button id="compare">Hold to compare</button>
   <div id="calc" role="status"></div>
-</div>
+</div></main>
+<section id="notes">
+  <h2>How to play</h2>
+  <ol>
+    <li>Mix the background until it matches the animal. Drag the bars for big changes, and tap <b>+</b> or <b>−</b> to move one level. Hold them to go faster.</li>
+    <li>When you think it matches, press and hold <b>Hold to compare</b>. Yellow dots show the animal’s real color. The first press locks your score.</li>
+    <li>Keep adjusting if you like. The smaller “Now” score follows your changes, but your locked score stays the same.</li>
+    <li>Press and hold either score to see how it was calculated.</li>
+    <li>Press <b>New animal</b> for the next round. It asks first only if you’ve changed a color and haven’t compared yet.</li>
+  </ol>
+  <h2>Using the mockup on a computer</h2>
+  <ul>
+    <li><b>Hold <kbd>C</kbd> to compare while you mix.</b> On the Portal, one finger holds the button while another changes the colors. A mouse can only press one thing at a time, so the key stands in for the first finger.</li>
+    <li>On a touchscreen, you can use several fingers, just like on the Portal.</li>
+    <li>To move a bar by keyboard, click it and use <kbd>↑</kbd> and <kbd>↓</kbd> for one level, or <kbd>Page Up</kbd> and <kbd>Page Down</kbd> for 16.</li>
+    <li>Reloading the page starts over with a white background.</li>
+    <li>Colors and fonts can look a little different on the Portal’s own screen.</li>
+  </ul>
+</section>
 <dialog id="warn" aria-labelledby="warnTitle">
   <h2 id="warnTitle">Start over with a new animal?</h2>
   <div><button id="no" autofocus>Keep playing</button><button id="yes">New animal</button></div>
@@ -220,7 +252,7 @@ const isC = e => e.key.toLowerCase() === 'c';   // lets a mouse user hold Compar
 addEventListener('keydown', e => { if (isC(e) && !e.repeat && !e.metaKey && !e.ctrlKey && !$('warn').open) compare(true); });
 addEventListener('keyup', e => { if (isC(e) && comparing) compare(false); });
 addEventListener('blur', stopAll);
-addEventListener('contextmenu', e => e.preventDefault());
+$('app').addEventListener('contextmenu', e => e.preventDefault());
 
 $('new').onclick = () => { if (!touched || lockedMix) return newRound(); stopAll(); $('warn').showModal(); };
 $('no').onclick = () => $('warn').close();
@@ -230,7 +262,13 @@ $('warn').onclick = e => {
   if (e.target === $('warn') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $('warn').close();
 };
 
-const fit = () => { const s = Math.min((innerWidth - 24) / 1280, (innerHeight - 24) / 800); $('app').style.transform = `scale(${s}) translate(-50%,-50%)`; };
+const fit = () => {   // the whole game fits in the window below the heading
+  const width = document.documentElement.clientWidth - 24, height = innerHeight - $('frame').offsetTop - 16;
+  const s = Math.max(.25, Math.min(width / 1280, height / 800));
+  $('app').style.transform = `scale(${s})`;
+  $('frame').style.width = 1280 * s + 'px';
+  $('frame').style.height = 800 * s + 'px';
+};
 addEventListener('resize', fit); fit();
 newRound();
 </script>
